@@ -2,7 +2,7 @@
   "format": 2,
   "id": "rac2-enhanced-camera",
   "name": "RAC2 Enhanced Camera",
-  "version": "0.1.0-dev.1",
+  "version": "0.1.0-dev.2",
   "author": "glawks",
   "description": "Adjust follow-camera turning sensitivity from 1 to 100 in a native pause options page.",
   "api": "1.42",

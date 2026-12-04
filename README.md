@@ -1,4 +1,4 @@
-# RAC2 Enhanced Camera — 0.1.0-dev.1
+# RAC2 Enhanced Camera — 0.1.0-dev.2
 
 Standalone experimental OpenRAC mod for Going Commando. SDK 1.42.0, declares NTSC-U, PAL, NTSC-U v2; in-game testing is still required for each disc.
 
@@ -34,3 +34,5 @@ Compiled the plugin and the test harness with GCC 14 against headers fetched fro
 
 ## CI and releases
 Pushes to main/dev/development and pull requests run the six-platform build matrix. Each platform is packaged by the pinned OpenRAC SDK; the merge job checks all six outputs and creates the combined ZIP and SHA256SUMS. Tags matching the manifest version trigger attestation of the exact ZIP assets and publication. A main commit titled `release: publish v<version>` instead creates the matching tag and dispatches the tag build, avoiding duplicate macOS runner requests. Versions with a suffix publish as prereleases (not latest). For a stable release, use a stable version in both the manifest and the C++ query macro.
+
+Dev.2 is a packaging-only revision: enforce consistent text line endings across CI runners.

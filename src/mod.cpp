@@ -104,4 +104,4 @@ void load(openrac::Mod& mod) {
     mod.info("Enhanced Camera loaded. Speed: " + std::to_string(speed));
 }
 }
-OPENRAC_MOD_CPP("rac2-enhanced-camera", "0.1.0-dev.1", load)
+OPENRAC_MOD_CPP("rac2-enhanced-camera", "0.1.0-dev.2", load)
