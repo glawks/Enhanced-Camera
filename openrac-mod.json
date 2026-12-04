@@ -1,0 +1,15 @@
+{
+  "format": 2,
+  "id": "rac2-enhanced-camera",
+  "name": "RAC2 Enhanced Camera",
+  "version": "0.1.0-dev.1",
+  "author": "glawks",
+  "description": "Adjust follow-camera turning sensitivity from 1 to 100 in a native pause options page.",
+  "api": "1.42",
+  "games": {"rac2": ["ntsc", "pal", "ntsc2"]},
+  "hooks": ["rac2.camera.follow.read_stick"],
+  "settings": [
+    {"key": "camera_speed", "name": "Camera speed", "type": "int", "min": 1, "max": 100, "default": 50,
+     "description": "50 retains the selected native camera speed; 1 is 25% and 100 is 300% of that speed."}
+  ]
+}
