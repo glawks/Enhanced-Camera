@@ -16,13 +16,15 @@ static openrac_frame_fn settings;
 static void *ui_user, *settings_user;
 static int stored = 50, saves = 0, originals = 0;
 static bool refuse_page = false;
+static bool trace_on = false;
+static std::vector<std::string> logs;
 static std::string value; 
 static unsigned char memory[256];
-static float original_turn = -0.5f;
+static float original_turn = -0.5f, original_tilt = 0.4f;
 static void put(uint32_t a, float v) { std::memcpy(memory+a, &v, sizeof(v)); }
 static float get(uint32_t a) { float v; std::memcpy(&v, memory+a, sizeof(v)); return v; }
 static void original(uint32_t, uint32_t turn, uint32_t tilt) {
-    ++originals; put(turn, original_turn); put(tilt, 0.4f);
+    ++originals; put(turn, original_turn); put(tilt, original_tilt);
 }
 static int register_hook(openrac_mod*, const char* name, const char* sig, void* fn, void** orig) {
     CHECK(std::string(name) == "rac2.camera.follow.read_stick"); 
@@ -48,7 +50,7 @@ static void event(uint32_t kind, int item=-1, int v=0) {
 }
 static void turn(float expected) {
     int old=originals; callback(64, 4, 8);
-    CHECK(originals == old + 1); CHECK(std::fabs(get(4)-expected) < 0.00001f); CHECK(get(8)==0.4f);
+    CHECK(originals == old + 1); CHECK(std::fabs(get(4)-expected) < 0.00001f); CHECK(get(8)==original_tilt);
 }
 int main(int argc, char**) {
     using namespace enhanced_camera;
@@ -60,7 +62,8 @@ int main(int argc, char**) {
     openrac_api api{};
     api.size=sizeof(api); api.api_major=1; api.api_minor=42;
     api.game="rac2"; api.version="ntsc"; api.memory=memory;
-    api.log=[](openrac_mod*, int, const char*){};
+    api.log=[](openrac_mod*, int, const char* s){logs.emplace_back(s);};
+    api.setting_bool=[](openrac_mod*,const char* k)->int{CHECK(std::string(k)=="camera_trace"); return trace_on;};
     api.fail=[](openrac_mod*, const char* s){std::fprintf(stderr,"%s\n",s);};
     api.hook=register_hook;
     api.setting_int=[](openrac_mod*,const char*)->int64_t{return stored;};
@@ -85,5 +88,23 @@ int main(int argc, char**) {
     }
     stored=75; settings(settings_user); turn(-1.0f);
     original_turn=0; turn(0);
+
+    // Trace off: no stick lines.
+    auto traces=[]{ int n=0; for (auto& l: logs) n += l.rfind("Camera trace: ",0)==0; return n; };
+    CHECK(traces()==0);
+    // Trace on through the settings callback: a line every 15 moving reads,
+    // and one on release, with the raw (unscaled) values.
+    trace_on=true; settings(settings_user);
+    original_turn=-0.5f; original_tilt=0.25f;
+    for (int i=0;i<30;++i) turn(-1.0f);
+    CHECK(traces()==2);
+    CHECK(logs.back().find("turn=-0.50000 tilt=0.25000 scaled_turn=-1.00000")!=std::string::npos);
+    original_turn=0; original_tilt=0; turn(0);
+    CHECK(traces()==3 && logs.back().find("(stick released)")!=std::string::npos);
+    turn(0); CHECK(traces()==3);
+    // Tilt held while turn is released still counts as moving.
+    original_tilt=0.3f; for (int i=0;i<15;++i) turn(0);
+    CHECK(traces()==4 && logs.back().find("tilt=0.30000")!=std::string::npos);
+    trace_on=false; settings(settings_user); turn(0); CHECK(traces()==4);
     std::puts("Camera hook, menu, bounds and settings tests passed");
 }

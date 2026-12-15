@@ -26,6 +26,9 @@ python .sdk/openrac-mod-sdk-1.42.0/tools/package_mod.py build/package/rac2_enhan
 - Repeat on NTSC-U, PAL and NTSC-U v2. Send logs if the menu item is missing or the camera does not change. A diagnostic line appears on first nonzero scaled turn.
 - Test with responsive controls enabled/disabled; report visible snapping or jitter.
 
+## Vertical speed diagnostic
+Tilt (up/down) is not scaled yet because we don't know whether the game's tilt value is a per-tick rate or a target angle. To find out, turn on **Log camera stick values** in the launcher (it also takes effect mid-game). While the right stick moves, the log gets a `Camera trace:` line a few times a second with the raw `turn` and `tilt`, plus one line marked `(stick released)`. Hold the stick up, then down, then let go, and send the log. If tilt returns to 0 on release and flips sign with the stick, it's a rate and can be scaled like turning. Leave the setting off in normal play.
+
 ## Known limitation / next phase
 SDK 1.42.0 exposes the follow-camera stick hook and native mod pages but not the original Camera page's update/draw as hook points. OpenRAC's host code explicitly uses a 3-entry text table for the original speed row. This build uses the supported native page API instead of modifying unverified memory. True replacement of the stock Camera Speed row is not implemented.
 

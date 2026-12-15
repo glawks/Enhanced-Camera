@@ -10,6 +10,8 @@
   "hooks": ["rac2.camera.follow.read_stick"],
   "settings": [
     {"key": "camera_speed", "name": "Camera speed", "type": "int", "min": 1, "max": 100, "default": 50,
-     "description": "50 retains the selected native camera speed; 1 is 25% and 100 is 300% of that speed."}
+     "description": "50 retains the selected native camera speed; 1 is 25% and 100 is 300% of that speed."},
+    {"key": "camera_trace", "name": "Log camera stick values", "type": "bool", "default": false,
+     "description": "Diagnostic: logs raw turn and tilt a few times a second while the right stick moves."}
   ]
 }
