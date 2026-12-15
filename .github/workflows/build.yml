@@ -222,7 +222,7 @@ jobs:
             echo "Release already exists; leaving its assets unchanged."
             exit 0
           fi
-          printf 'Experimental 1–100 horizontal follow-camera sensitivity with a native pause Options page. Requires mod API 1.42. NTSC-U, PAL and NTSC-U v2 are declared but live in-game testing is pending.\n\nBuilt and attested by GitHub Actions from commit %s.\n' "$GITHUB_SHA" > notes.md
+          printf '1–100 horizontal follow-camera sensitivity with a native pause Options page. Requires mod API 1.42. Tested in-game on NTSC-U; PAL and NTSC-U v2 are declared but not yet tested.\n\nBuilt and attested by GitHub Actions from commit %s.\n' "$GITHUB_SHA" > notes.md
           extra=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             extra+=(--prerelease --latest=false)
