@@ -1,11 +1,11 @@
 # Native builds and tag-bound provenance for OpenRAC.
 name: Build and release
 
+# Builds run only for a release tag pushed by hand, or when started by hand
+# (Actions > Build and release > Run workflow), to keep Actions use low.
 on:
   push:
-    branches: [main, dev, development]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,6 @@ concurrency:
 
 jobs:
   build:
-    if: "${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: publish v')) }}"
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -59,6 +58,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Version strings match
+        run: python tools/version.py
       - name: Ninja
         run: python -m pip install ninja
       - name: Set up MSVC
@@ -97,42 +98,6 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
-
-  prepare-release:
-    name: Dispatch matching tag release
-    if: "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: publish v') }}"
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Create tag and dispatch build at tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          version=$(python3 -c 'import json; print(json.load(open("openrac-mod.json"))["version"])')
-          tag="v$version"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
-          [[ "$(git log -1 --pretty=%s)" == "release: publish $tag" ]]
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists; no assets will be replaced."
-            exit 0
-          fi
-          if existing=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>"$RUNNER_TEMP/tag-lookup-error"); then
-            [[ "$existing" == "$GITHUB_SHA" ]]
-          elif grep -q 'HTTP 404' "$RUNNER_TEMP/tag-lookup-error"; then
-            gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" --silent
-          else
-            cat "$RUNNER_TEMP/tag-lookup-error" >&2
-            exit 1
-          fi
-          # Tags created using GITHUB_TOKEN do not trigger push workflows.
-          gh workflow run build.yml --ref "$tag" --repo "$GH_REPO"
 
   merge:
     name: Package all six platforms
@@ -218,7 +183,7 @@ jobs:
             echo "Release already exists; leaving its assets unchanged."
             exit 0
           fi
-          printf 'Experimental 1–100 horizontal follow-camera sensitivity with a native pause Options page. Requires mod API 1.42. NTSC-U, PAL and NTSC-U v2 are declared but live in-game testing is pending.\n\nBuilt and attested by GitHub Actions from commit %s.\n' "$GITHUB_SHA" > notes.md
+          printf '1–100 horizontal follow-camera sensitivity with a native pause Options page. Requires mod API 1.42. Tested in-game on NTSC-U; PAL and NTSC-U v2 are declared but not yet tested.\n\nBuilt and attested by GitHub Actions from commit %s.\n' "$GITHUB_SHA" > notes.md
           extra=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             extra+=(--prerelease --latest=false)
